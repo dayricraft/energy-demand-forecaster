@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 
 from energy_forecast.config import AppConfig, get_project_root, load_config
+from energy_forecast.data.live import LiveForecastInputs, build_live_forecast_inputs
+from energy_forecast.evaluation.metrics import quantile_interval_metrics, regression_metrics
 from energy_forecast.features.engineering import build_features
 
 
@@ -115,3 +117,69 @@ def forecast_from_history(
             "Provide at least 336 contiguous hours of history."
         )
     return bundle.predict_frame(target_features)
+
+
+def run_live_forecast_and_monitor(
+    bundle: ChampionBundle,
+    config: AppConfig | None = None,
+    horizon_hours: int = 24,
+    backtest_hours: int = 48,
+    live_inputs: LiveForecastInputs | None = None,
+) -> dict[str, Any]:
+    """Run live 24h day-ahead forecast and rolling recent live backtest using real-time APIs."""
+    cfg = config or load_config()
+    live = live_inputs or build_live_forecast_inputs(
+        horizon_hours=horizon_hours,
+        backtest_hours=backtest_hours,
+    )
+
+    forecasts = forecast_from_history(
+        history_df=live.history_df,
+        target_timestamps=live.future_weather_df.index,
+        weather_forecast=live.future_weather_df,
+        bundle=bundle,
+        config=cfg,
+    )
+
+    # Strictly causal rolling day-ahead monitoring over the most recent observed hours
+    feat_hist, _ = build_features(
+        live.history_df,
+        features_cfg=cfg.features,
+        timezone=cfg.project.timezone,
+        forecast_horizon_hours=cfg.project.forecast_horizon_hours,
+        dropna_lags=True,
+    )
+    recent_actual = feat_hist.tail(backtest_hours)
+    recent_eval_df = pd.DataFrame()
+    live_monitor_metrics: dict[str, float] | None = None
+
+    if len(recent_actual) >= 12:
+        bt_preds = bundle.predict_frame(recent_actual)
+        reg_m = regression_metrics(recent_actual["load_mw"], bt_preds["pred_mw"])
+        q_m = quantile_interval_metrics(
+            recent_actual["load_mw"],
+            bt_preds["pred_p10_mw"],
+            bt_preds["pred_p50_mw"],
+            bt_preds["pred_p90_mw"],
+        )
+        live_monitor_metrics = {
+            "window_hours": int(len(recent_actual)),
+            "mae_mw": round(reg_m["mae_mw"], 2),
+            "rmse_mw": round(reg_m["rmse_mw"], 2),
+            "mape_pct": round(reg_m["mape_pct"], 2),
+            "bias_mw": round(reg_m["bias_mw"], 2),
+            "coverage_80_pct": round(q_m["coverage_80_pct"], 2),
+        }
+        recent_eval_df = pd.concat(
+            [recent_actual[["load_mw", "temperature_c"]], bt_preds],
+            axis=1,
+        )
+
+    return {
+        "metadata": live.metadata,
+        "forecasts": forecasts,
+        "future_weather": live.future_weather_df,
+        "recent_eval": recent_eval_df,
+        "live_monitor_metrics": live_monitor_metrics,
+    }
+

@@ -65,3 +65,26 @@ class HealthResponse(BaseModel):
     n_features: int
     test_mae_mw: float | None = None
     test_mape_pct: float | None = None
+
+
+class LiveMonitorSummary(BaseModel):
+    window_hours: int
+    mae_mw: float
+    rmse_mw: float
+    mape_pct: float
+    bias_mw: float
+    coverage_80_pct: float
+
+
+class LivePredictResponse(BaseModel):
+    champion_model: str
+    horizon_hours: int
+    inference_latency_ms: float
+    fetched_at_utc: str
+    latest_actual_utc: str
+    latest_actual_load_mw: float
+    latest_renewable_share_pct: float | None = None
+    source_load: str
+    source_weather: str
+    live_monitor_48h: LiveMonitorSummary | None = None
+    forecasts: list[ForecastPointResponse]

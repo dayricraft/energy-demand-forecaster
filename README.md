@@ -51,9 +51,22 @@ flowchart LR
     E --> F["CQR Calibration (2018)<br/>+ Retrain Point & P10/P50/P90"]
     F --> G["Held-Out 2019 Test<br/>Bootstrap CI, Slicing, TreeSHAP"]
     F --> H["Champion Bundle (.joblib)"]
-    H --> I["FastAPI REST API<br/>/health, /model/info, /predict"]
-    H --> J["Streamlit Dashboard<br/>24h What-If Simulator"]
+    H --> I["FastAPI REST API<br/>/health, /predict, /predict/live"]
+    H --> J["Streamlit Dashboard<br/>Live 24h Forecast & What-If Simulator"]
+    K["Live APIs (No Key)<br/>Energy-Charts + Open-Meteo"] --> I
+    K --> J
 ```
+
+---
+
+## 🔴 Live Real-Time Forecasting & Drift Monitoring
+
+Beyond reproducible offline evaluation on `2019`, the system supports **real-time day-ahead inference** on current German grid conditions with zero API keys required:
+
+* **Live Actual Load:** Pulls the latest 18 days of 15-minute German electricity load (`Load` in MW) & renewable share (%) from **Fraunhofer ISE Energy-Charts API** and resamples cleanly to hourly UTC.
+* **Live Forecast Weather:** Pulls historical + 24–48h forecasted temperature & solar irradiance across 5 major German population/industrial hubs (Berlin, Munich, Hamburg, Cologne, Frankfurt) via **Open-Meteo Forecast API**.
+* **Automatic 48-Hour Live Drift Monitor:** Evaluates strictly causal day-ahead predictions over the last 48 live hours and flags distribution shift (bias / CQR coverage drift) when periodic retraining or conformal recalibration is needed.
+* **Endpoints & UI:** Available via **`GET /predict/live`** in FastAPI and the **🔴 Prediksi Real-Time (Live 24 Jam)** tab in Streamlit (with CSV export).
 
 ---
 
@@ -113,6 +126,7 @@ energy-demand-forecaster/
 │   ├── config.py                   # Pydantic config schema
 │   ├── data/
 │   │   ├── ingest.py               # Reproducible OPSD downloader, merger & Parquet exporter
+│   │   ├── live.py                 # Real-time Fraunhofer ISE Energy-Charts + Open-Meteo connector
 │   │   └── validation.py           # Schema, temporal continuity & physical bounds checks
 │   ├── features/
 │   │   └── engineering.py          # Strictly causal (>=24h) lag, calendar, holiday & HDH/CDH features

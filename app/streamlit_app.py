@@ -7,14 +7,19 @@ import json
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import requests
 import streamlit as st
 
 from energy_forecast.config import get_project_root, load_config
-from energy_forecast.models.predict import forecast_from_history, load_champion_bundle
+from energy_forecast.models.predict import (
+    forecast_from_history,
+    load_champion_bundle,
+    run_live_forecast_and_monitor,
+)
 
 st.set_page_config(
-    page_title="Prediksi Permintaan Listrik Jerman",
-    page_icon="",
+    page_title="Peramalan Permintaan Listrik Jerman",
+    page_icon="⚡",
     layout="wide",
 )
 
@@ -94,11 +99,22 @@ def load_assets():
     return cfg, bundle, raw_df, test_preds, benchmark, shap_items
 
 
+@st.cache_data(ttl=900, show_spinner="Mengambil data beban listrik & prakiraan cuaca Jerman secara real-time...")
+def fetch_live_prediction_cached(horizon_hours: int = 24, backtest_hours: int = 48) -> dict:
+    cfg, bundle, *_ = load_assets()
+    return run_live_forecast_and_monitor(
+        bundle=bundle,
+        config=cfg,
+        horizon_hours=horizon_hours,
+        backtest_hours=backtest_hours,
+    )
+
+
 def main() -> None:
-    st.title(" Prediksi Permintaan Listrik Per Jam — Jerman (OPSD)")
+    st.title("⚡ Peramalan Permintaan Listrik Per Jam — Jerman (Live & OPSD)")
     st.caption(
-        "Sistem prediksi beban listrik probabilistik 24 jam ke depan berbasis Open Power System Data (OPSD) "
-        "dengan rentang ketidakpastian P10–P90 terkalibrasi (CQR), validasi walk-forward, dan pembanding resmi ENTSO-E TSO."
+        "Sistem peramalan beban listrik probabilistik 24 jam ke depan dengan inferensi real-time "
+        "(Fraunhofer ISE Energy-Charts + Open-Meteo), interval P10–P90 terkalibrasi (CQR), dan benchmark OPSD 2015–2019."
     )
 
     try:
@@ -114,18 +130,24 @@ def main() -> None:
         st.header("ℹ️ Panduan Singkat")
         st.markdown(
             """
-            Dashboard ini menampilkan hasil model **Machine Learning** untuk memprediksi konsumsi listrik Jerman **24 jam ke depan**.
+            Dashboard ini mendukung **dua mode**:
+            1. **Mode Real-Time (Live):** Mengambil beban listrik aktual Jerman terkini dari *Energy-Charts* + prakiraan cuaca 24 jam dari *Open-Meteo* untuk memprediksi 24 jam ke depan secara langsung.
+            2. **Mode Evaluasi Offline (2019):** Pengujian ulang ketat pada data uji OPSD 2019 + simulasi perubahan suhu (*What-If*).
 
             **Istilah Utama:**
             * **MW (Megawatt):** Satuan beban/daya listrik nasional.
-            * **MAE:** Rata-rata selisih absolut prediksi vs aktual (makin kecil makin akurat).
-            * **MAPE (%):** Rata-rata persentase error prediksi.
-            * **Interval P10–P90 (80%):** Rentang batas bawah & batas atas risiko beban listrik yang sudah dikalibrasi dengan *Conformalized Quantile Regression (CQR)*.
-            * **ENTSO-E TSO:** Prakiraan resmi dari operator jaringan listrik Eropa sebagai pembanding industri.
+            * **MAE / MAPE (%):** Rata-rata error absolut & persentase (makin kecil makin akurat).
+            * **Interval P10–P90 (80%):** Batas bawah–atas risiko beban listrik hasil kalibrasi *Conformalized Quantile Regression (CQR)*.
+            * **ENTSO-E TSO:** Prakiraan resmi operator jaringan listrik Eropa.
             """
         )
         st.divider()
-        st.caption(f"Data Latih + Validasi: 2015–2018\n\nData Uji Murni: 2019 (8.760 jam)\n\nJumlah Fitur: {len(bundle.feature_cols)} fitur")
+        st.caption(
+            f"Model Champion: {bundle.champion_name.upper()}\n\n"
+            f"Data Latih + Validasi: OPSD 2015–2018\n\n"
+            f"Data Uji Offline: OPSD 2019 (8.760 jam)\n\n"
+            f"Jumlah Fitur: {len(bundle.feature_cols)} fitur"
+        )
 
     test_eval = benchmark["test_evaluation"]
     champ_m = test_eval["champion"]
@@ -133,7 +155,7 @@ def main() -> None:
     tso_m = test_eval["entsoe_tso_official"]
     naive_m = test_eval["seasonal_naive_168h"]
 
-    # Baris Ringkasan KPI
+    # Baris Ringkasan KPI Offline Benchmark
     c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Model Terbaik", bundle.champion_name.upper())
     c2.metric(
@@ -141,23 +163,23 @@ def main() -> None:
         f"{champ_m['mae_mw']:,.0f} MW",
         delta=f"{champ_m['mae_mw'] - naive_m['mae_mw']:,.0f} MW vs Baseline 168j",
         delta_color="inverse",
-        help="Rata-rata kesalahan absolut pada data uji 2019 (semakin rendah semakin baik).",
+        help="Rata-rata kesalahan absolut pada data uji offline 2019 (semakin rendah semakin baik).",
     )
     c3.metric(
         "MAPE Data Uji 2019",
         f"{champ_m['mape_pct']:.2f}%",
         delta=f"Ref. TSO: {tso_m['mape_pct']:.2f}%",
         delta_color="off",
-        help="Persentase rata-rata kesalahan relatif terhadap beban aktual.",
+        help="Persentase rata-rata kesalahan relatif terhadap beban aktual 2019.",
     )
     raw_cov = test_eval.get("champion_quantiles_raw", {}).get("coverage_80_pct")
     cov_delta = f"Kalibrasi CQR (mentah {raw_cov:.1f}%)" if raw_cov is not None else "Target: 80,0%"
     c4.metric(
-        "Cakupan P10–P90",
+        "Cakupan P10–P90 (2019)",
         f"{quant_m['coverage_80_pct']:.1f}%",
         delta=cov_delta,
         delta_color="off",
-        help="Persentase jam aktual yang jatuh di dalam pita ketidakpastian P10–P90 (target >= 80%).",
+        help="Persentase jam aktual 2019 yang berada dalam pita ketidakpastian P10–P90 (target >= 80%).",
     )
     c5.metric(
         "Kecepatan Prediksi",
@@ -165,17 +187,178 @@ def main() -> None:
         help="Waktu inferensi CPU lokal untuk memprediksi 1.000 jam sekaligus.",
     )
 
-    tab1, tab2, tab3, tab4 = st.tabs(
+    tab_live, tab1, tab2, tab3, tab4 = st.tabs(
         [
-            " Simulasi Prediksi 24 Jam & Uji Suhu",
-            " Perbandingan Model & Trade-Off",
-            " Analisis Error per Segmen",
-            " Faktor Penggerak (SHAP)",
+            "🔴 Prediksi Real-Time (Live 24 Jam)",
+            "🧪 Simulasi Uji 2019 & What-If Suhu",
+            "🏆 Perbandingan Model & Trade-Off",
+            "🔍 Analisis Error per Segmen",
+            "🧠 Faktor Penggerak (SHAP)",
         ]
     )
 
+    with tab_live:
+        col_head, col_btn = st.columns([4, 1])
+        with col_head:
+            st.subheader("Peramalan Real-Time 24 Jam ke Depan & Monitor Akurasi Live 48 Jam")
+            st.write(
+                "Data beban listrik aktual Jerman ditarik langsung dari **Fraunhofer ISE Energy-Charts API** "
+                "dan digabungkan dengan prakiraan cuaca 5 kota utama Jerman dari **Open-Meteo API** (cache otomatis 15 menit)."
+            )
+        with col_btn:
+            st.write("")
+            if st.button("🔄 Ambil Data Terbaru", use_container_width=True):
+                fetch_live_prediction_cached.clear()
+                st.rerun()
+
+        try:
+            live_res = fetch_live_prediction_cached(horizon_hours=24, backtest_hours=48)
+        except (requests.RequestException, ValueError) as exc:
+            st.error(
+                f"Gagal mengambil data live dari API publik: {exc}\n\n"
+                "Pastikan koneksi internet aktif lalu klik **Ambil Data Terbaru**."
+            )
+        else:
+            meta = live_res["metadata"]
+            live_fc = live_res["forecasts"]
+            live_wf = live_res["future_weather"]
+            recent_eval = live_res["recent_eval"]
+            monitor = live_res["live_monitor_metrics"]
+
+            latest_utc = pd.Timestamp(meta["latest_actual_utc"])
+            latest_wib = latest_utc.tz_convert("Asia/Jakarta")
+
+            lc1, lc2, lc3, lc4 = st.columns(4)
+            lc1.metric(
+                "Beban Aktual Terakhir",
+                f"{meta['latest_actual_load_mw']:,.0f} MW",
+                delta=f"Update: {latest_wib.strftime('%d %b %H:%M')} WIB",
+                delta_color="off",
+            )
+            lc2.metric(
+                "Puncak Prediksi 24 Jam",
+                f"{live_fc['pred_mw'].max():,.0f} MW",
+                delta=f"Batas Risiko P90: {live_fc['pred_p90_mw'].max():,.0f} MW",
+                delta_color="off",
+            )
+            ren_val = f"{meta['latest_renewable_share_pct']:.1f}%" if meta["latest_renewable_share_pct"] is not None else "N/A"
+            lc3.metric(
+                "Porsi Energi Terbarukan",
+                ren_val,
+                delta="Jaringan Listrik Jerman",
+                delta_color="off",
+            )
+            if monitor is not None:
+                lc4.metric(
+                    "MAPE Live 48 Jam Terakhir",
+                    f"{monitor['mape_pct']:.2f}%",
+                    delta=f"MAE {monitor['mae_mw']:,.0f} MW | Cakupan {monitor['coverage_80_pct']:.0f}%",
+                    delta_color="off",
+                )
+
+            # Gabungkan 48 jam terakhir (backtest live) + 24 jam ke depan (forecast live) dalam 1 grafik
+            combined_preds = (
+                pd.concat(
+                    [recent_eval[["pred_mw", "pred_p10_mw", "pred_p50_mw", "pred_p90_mw"]], live_fc]
+                )
+                if not recent_eval.empty
+                else live_fc
+            )
+
+            fig_live = go.Figure()
+            fig_live.add_trace(
+                go.Scatter(
+                    x=combined_preds.index,
+                    y=combined_preds["pred_p90_mw"],
+                    mode="lines",
+                    line={"width": 0},
+                    showlegend=False,
+                    hoverinfo="skip",
+                )
+            )
+            fig_live.add_trace(
+                go.Scatter(
+                    x=combined_preds.index,
+                    y=combined_preds["pred_p10_mw"],
+                    mode="lines",
+                    line={"width": 0},
+                    fill="tonexty",
+                    fillcolor="rgba(31, 119, 180, 0.22)",
+                    name="Rentang Ketidakpastian P10–P90 (CQR)",
+                )
+            )
+            if not recent_eval.empty:
+                fig_live.add_trace(
+                    go.Scatter(
+                        x=recent_eval.index,
+                        y=recent_eval["load_mw"],
+                        mode="lines+markers",
+                        name="Beban Aktual Live (48 Jam Terakhir)",
+                        line={"color": "#111111", "width": 2.5},
+                        marker={"size": 4},
+                    )
+                )
+            fig_live.add_trace(
+                go.Scatter(
+                    x=combined_preds.index,
+                    y=combined_preds["pred_mw"],
+                    mode="lines+markers",
+                    name="Prediksi Model Champion (Live)",
+                    line={"color": "#1f77b4", "width": 2.4, "dash": "dash"},
+                    marker={"size": 4},
+                )
+            )
+            fig_live.add_vline(
+                x=latest_utc.timestamp() * 1000,
+                line_width=2,
+                line_dash="dot",
+                line_color="#d62728",
+                annotation_text="Batas Aktual → Prediksi 24 Jam",
+                annotation_position="top right",
+            )
+            fig_live.update_layout(
+                height=480,
+                xaxis_title="Waktu (UTC)",
+                yaxis_title="Beban Listrik Jerman (MW)",
+                hovermode="x unified",
+                legend={"orientation": "h", "y": 1.10},
+            )
+            st.plotly_chart(fig_live, use_container_width=True)
+
+            if monitor is not None and (monitor["coverage_80_pct"] < 65.0 or abs(monitor["bias_mw"]) > 750.0):
+                st.warning(
+                    f"**Sinyal Monitoring Drift (MLOps):** Pada 48 jam live terakhir, rata-rata error masih baik "
+                    f"(**MAPE {monitor['mape_pct']:.2f}%**, MAE **{monitor['mae_mw']:,.0f} MW**), namun terdeteksi "
+                    f"pergeseran bias (**{monitor['bias_mw']:+,.0f} MW**) dan cakupan interval **{monitor['coverage_80_pct']:.1f}%**. "
+                    f"Hal ini wajar karena model dilatih pada data historis OPSD 2015–2018 sementara beban jaringan tahun terkini "
+                    f"mengalami *concept drift* (elektrifikasi/heat-pump & perbedaan sumber cuaca) — sinyal ini berguna di produksi "
+                    f"untuk memicu *retraining* & rekalibrasi CQR berkala."
+                )
+
+            st.markdown("#### 📋 Tabel Prakiraan Beban Listrik 24 Jam ke Depan")
+            table_df = pd.DataFrame(
+                {
+                    "Waktu Berlin (CET/CEST)": live_fc.index.tz_convert("Europe/Berlin").strftime("%Y-%m-%d %H:%M"),
+                    "Waktu Indonesia (WIB)": live_fc.index.tz_convert("Asia/Jakarta").strftime("%Y-%m-%d %H:%M"),
+                    "Prakiraan Suhu (°C)": live_wf["temperature_c"].round(1).values,
+                    "Radiasi Matahari (W/m²)": (live_wf["radiation_direct_wm2"] + live_wf["radiation_diffuse_wm2"]).round(0).values,
+                    "Prediksi Beban (MW)": live_fc["pred_mw"].round(0).values,
+                    "Batas Bawah P10 (MW)": live_fc["pred_p10_mw"].round(0).values,
+                    "Batas Atas P90 (MW)": live_fc["pred_p90_mw"].round(0).values,
+                }
+            )
+            st.dataframe(table_df, use_container_width=True, hide_index=True)
+
+            csv_bytes = table_df.to_csv(index=False).encode("utf-8")
+            st.download_button(
+                label="⬇️ Unduh Prakiraan 24 Jam (CSV)",
+                data=csv_bytes,
+                file_name=f"prakiraan_listrik_jerman_{latest_utc.strftime('%Y%m%d_%H%M')}UTC.csv",
+                mime="text/csv",
+            )
+
     with tab1:
-        st.subheader("Simulasi Prediksi 24 Jam ke Depan & Skenario Perubahan Suhu (What-If)")
+        st.subheader("Simulasi Peramalan 24 Jam & Skenario Perubahan Suhu (Data Uji Offline 2019)")
         st.write(
             "Pilih tanggal pada data uji 2019 yang belum pernah dilihat model saat pelatihan, "
             "lalu geser slider suhu untuk melihat respons beban listrik terhadap cuaca ekstrem."
