@@ -1,0 +1,314 @@
+{
+  "splits": {
+    "train_rows": 25968,
+    "val_rows": 8760,
+    "test_rows": 8760,
+    "train_range": [
+      "2015-01-15 00:00:00+00:00",
+      "2017-12-31 23:00:00+00:00"
+    ],
+    "val_range": [
+      "2018-01-01 00:00:00+00:00",
+      "2018-12-31 23:00:00+00:00"
+    ],
+    "test_range": [
+      "2019-01-01 00:00:00+00:00",
+      "2019-12-31 23:00:00+00:00"
+    ]
+  },
+  "validation_benchmark": [
+    {
+      "model": "seasonal_naive_24h",
+      "category": "baseline",
+      "mae_mw": 4607.850799086758,
+      "rmse_mw": 7017.436264519841,
+      "mape_pct": 8.27101873997982,
+      "smape_pct": 8.36824828756123,
+      "r2": 0.49439830852929845,
+      "bias_mw": -9.85216894977169,
+      "inference_ms_per_1k": 0.003,
+      "model_size_mb": 0.0
+    },
+    {
+      "model": "seasonal_naive_168h",
+      "category": "baseline",
+      "mae_mw": 2555.5946347031963,
+      "rmse_mw": 4364.1134759724555,
+      "mape_pct": 4.602587137651345,
+      "smape_pct": 4.542888407844447,
+      "r2": 0.804456387702609,
+      "bias_mw": -18.315639269406393,
+      "inference_ms_per_1k": 0.003,
+      "model_size_mb": 0.0
+    },
+    {
+      "model": "entsoe_tso_official",
+      "category": "industry_benchmark",
+      "mae_mw": 1577.8251612903227,
+      "rmse_mw": 1999.5969816329416,
+      "mape_pct": 2.7824656351181973,
+      "smape_pct": 2.7985704135874685,
+      "r2": 0.9589651713460223,
+      "bias_mw": -473.00301532830014,
+      "inference_ms_per_1k": 0.0,
+      "model_size_mb": 0.0
+    },
+    {
+      "model": "ridge_regression",
+      "category": "ml_candidate",
+      "mae_mw": 1835.2934000590149,
+      "rmse_mw": 2550.555098343766,
+      "mape_pct": 3.309872423566195,
+      "smape_pct": 3.3118264808781874,
+      "r2": 0.9332085327363405,
+      "bias_mw": -281.7494321377808,
+      "cv_mae_mean_mw": 1811.667,
+      "cv_mae_std_mw": 449.122,
+      "cv_rmse_mean_mw": 2337.087,
+      "optimal_trees": null,
+      "train_time_sec": 0.05,
+      "inference_ms_per_1k": 0.725,
+      "model_size_mb": 0.002
+    },
+    {
+      "model": "lightgbm",
+      "category": "ml_candidate",
+      "mae_mw": 1105.502276619281,
+      "rmse_mw": 1534.1357068234634,
+      "mape_pct": 1.964285661088151,
+      "smape_pct": 1.966195564873722,
+      "r2": 0.9758354272493774,
+      "bias_mw": -221.08342378653867,
+      "cv_mae_mean_mw": 933.815,
+      "cv_mae_std_mw": 207.226,
+      "cv_rmse_mean_mw": 1237.265,
+      "optimal_trees": 790,
+      "train_time_sec": 3.49,
+      "inference_ms_per_1k": 17.47,
+      "model_size_mb": 1.642
+    },
+    {
+      "model": "xgboost",
+      "category": "ml_candidate",
+      "mae_mw": 1096.698890553653,
+      "rmse_mw": 1526.0358165293176,
+      "mape_pct": 1.9499617477487852,
+      "smape_pct": 1.9528271472549874,
+      "r2": 0.9760899206182219,
+      "bias_mw": -266.79753585188354,
+      "cv_mae_mean_mw": 944.579,
+      "cv_mae_std_mw": 209.627,
+      "cv_rmse_mean_mw": 1259.296,
+      "optimal_trees": 792,
+      "train_time_sec": 4.64,
+      "inference_ms_per_1k": 11.029,
+      "model_size_mb": 1.402
+    }
+  ],
+  "champion_model": "xgboost",
+  "cqr_margin_mw": 670.992,
+  "test_evaluation": {
+    "champion": {
+      "mae_mw": 1006.247,
+      "rmse_mw": 1427.938,
+      "mape_pct": 1.85,
+      "smape_pct": 1.841,
+      "r2": 0.979,
+      "bias_mw": 90.299
+    },
+    "champion_quantiles_raw": {
+      "coverage_80_pct": 59.635,
+      "mean_interval_width_mw": 2468.072,
+      "pinball_p10_mw": 303.094,
+      "pinball_p50_mw": 511.997,
+      "pinball_p90_mw": 258.791,
+      "mean_pinball_mw": 357.961
+    },
+    "champion_quantiles": {
+      "coverage_80_pct": 83.527,
+      "mean_interval_width_mw": 3810.056,
+      "pinball_p10_mw": 268.573,
+      "pinball_p50_mw": 511.997,
+      "pinball_p90_mw": 243.674,
+      "mean_pinball_mw": 341.415
+    },
+    "entsoe_tso_official": {
+      "mae_mw": 1989.247,
+      "rmse_mw": 2489.401,
+      "mape_pct": 3.523,
+      "smape_pct": 3.587,
+      "r2": 0.937,
+      "bias_mw": -1333.464
+    },
+    "seasonal_naive_168h": {
+      "mae_mw": 2558.146,
+      "rmse_mw": 4464.972,
+      "mape_pct": 4.736,
+      "smape_pct": 4.682,
+      "r2": 0.796,
+      "bias_mw": 51.544
+    },
+    "bootstrap_95_ci": {
+      "champion_mae_mw": {
+        "point": 1006.2468272866723,
+        "ci95_low": 936.4726378446953,
+        "ci95_high": 1074.429548674283
+      },
+      "champion_mape_pct": {
+        "point": 1.8495868016669668,
+        "ci95_low": 1.7169457062003786,
+        "ci95_high": 1.9724107147585888
+      },
+      "tso_mae_mw": {
+        "point": 1989.246803652968,
+        "ci95_low": 1865.9309617579909,
+        "ci95_high": 2118.438025114155
+      },
+      "naive168_mae_mw": {
+        "point": 2558.145662100457,
+        "ci95_low": 2260.9422089041095,
+        "ci95_high": 2902.399412100456
+      }
+    },
+    "slice_analysis": {
+      "day_type": [
+        {
+          "slice": "Weekday",
+          "n_hours": 6264,
+          "mae_mw": 1030.065,
+          "rmse_mw": 1507.143,
+          "mape_pct": 1.797,
+          "smape_pct": 1.787,
+          "r2": 0.974,
+          "bias_mw": 90.076
+        },
+        {
+          "slice": "Weekend",
+          "n_hours": 2496,
+          "mae_mw": 946.474,
+          "rmse_mw": 1206.478,
+          "mape_pct": 1.983,
+          "smape_pct": 1.977,
+          "r2": 0.962,
+          "bias_mw": 90.857
+        }
+      ],
+      "holiday_type": [
+        {
+          "slice": "German Holiday",
+          "n_hours": 216,
+          "mae_mw": 1367.664,
+          "rmse_mw": 1705.601,
+          "mape_pct": 3.077,
+          "smape_pct": 3.042,
+          "r2": 0.861,
+          "bias_mw": 647.357
+        },
+        {
+          "slice": "Regular Day",
+          "n_hours": 8544,
+          "mae_mw": 997.11,
+          "rmse_mw": 1420.215,
+          "mape_pct": 1.819,
+          "smape_pct": 1.811,
+          "r2": 0.979,
+          "bias_mw": 76.216
+        }
+      ],
+      "period_of_day": [
+        {
+          "slice": "00-05 Night",
+          "n_hours": 2190,
+          "mae_mw": 913.778,
+          "rmse_mw": 1208.095,
+          "mape_pct": 2.023,
+          "smape_pct": 2.021,
+          "r2": 0.941,
+          "bias_mw": -11.095
+        },
+        {
+          "slice": "06-10 Morning Ramp",
+          "n_hours": 1825,
+          "mae_mw": 1060.684,
+          "rmse_mw": 1639.395,
+          "mape_pct": 1.867,
+          "smape_pct": 1.855,
+          "r2": 0.972,
+          "bias_mw": 91.638
+        },
+        {
+          "slice": "11-16 Midday",
+          "n_hours": 2190,
+          "mae_mw": 1103.206,
+          "rmse_mw": 1571.842,
+          "mape_pct": 1.828,
+          "smape_pct": 1.815,
+          "r2": 0.962,
+          "bias_mw": 151.884
+        },
+        {
+          "slice": "17-21 Evening Peak",
+          "n_hours": 1825,
+          "mae_mw": 994.652,
+          "rmse_mw": 1358.568,
+          "mape_pct": 1.695,
+          "smape_pct": 1.687,
+          "r2": 0.966,
+          "bias_mw": 124.798
+        },
+        {
+          "slice": "22-23 Late Evening",
+          "n_hours": 730,
+          "mae_mw": 885.668,
+          "rmse_mw": 1159.41,
+          "mape_pct": 1.736,
+          "smape_pct": 1.727,
+          "r2": 0.949,
+          "bias_mw": 120.128
+        }
+      ],
+      "season": [
+        {
+          "slice": "Autumn",
+          "n_hours": 2185,
+          "mae_mw": 939.511,
+          "rmse_mw": 1271.317,
+          "mape_pct": 1.729,
+          "smape_pct": 1.719,
+          "r2": 0.983,
+          "bias_mw": 175.15
+        },
+        {
+          "slice": "Spring",
+          "n_hours": 2207,
+          "mae_mw": 1054.121,
+          "rmse_mw": 1330.827,
+          "mape_pct": 1.989,
+          "smape_pct": 1.989,
+          "r2": 0.98,
+          "bias_mw": -131.426
+        },
+        {
+          "slice": "Summer",
+          "n_hours": 2208,
+          "mae_mw": 872.999,
+          "rmse_mw": 1473.274,
+          "mape_pct": 1.677,
+          "smape_pct": 1.649,
+          "r2": 0.975,
+          "bias_mw": 358.277
+        },
+        {
+          "slice": "Winter",
+          "n_hours": 2160,
+          "mae_mw": 1161.049,
+          "rmse_mw": 1614.295,
+          "mape_pct": 2.006,
+          "smape_pct": 2.01,
+          "r2": 0.974,
+          "bias_mw": -42.919
+        }
+      ]
+    }
+  }
+}

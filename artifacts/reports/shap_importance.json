@@ -1,0 +1,150 @@
+[
+  {
+    "feature": "load_lag_168h",
+    "mean_abs_shap_mw": 4284.947
+  },
+  {
+    "feature": "load_lag_336h",
+    "mean_abs_shap_mw": 2079.22
+  },
+  {
+    "feature": "load_lag_24h",
+    "mean_abs_shap_mw": 1198.141
+  },
+  {
+    "feature": "day_of_week",
+    "mean_abs_shap_mw": 981.942
+  },
+  {
+    "feature": "is_holiday",
+    "mean_abs_shap_mw": 442.48
+  },
+  {
+    "feature": "hour_local",
+    "mean_abs_shap_mw": 398.137
+  },
+  {
+    "feature": "day_of_year",
+    "mean_abs_shap_mw": 310.855
+  },
+  {
+    "feature": "radiation_direct_wm2",
+    "mean_abs_shap_mw": 251.983
+  },
+  {
+    "feature": "doy_cos",
+    "mean_abs_shap_mw": 251.865
+  },
+  {
+    "feature": "hour_cos",
+    "mean_abs_shap_mw": 243.588
+  },
+  {
+    "feature": "load_lag_72h",
+    "mean_abs_shap_mw": 217.868
+  },
+  {
+    "feature": "temp_rolling_mean_24h",
+    "mean_abs_shap_mw": 208.325
+  },
+  {
+    "feature": "load_diff_24h_168h",
+    "mean_abs_shap_mw": 205.017
+  },
+  {
+    "feature": "doy_sin",
+    "mean_abs_shap_mw": 160.742
+  },
+  {
+    "feature": "load_rolling_mean_168h",
+    "mean_abs_shap_mw": 145.339
+  },
+  {
+    "feature": "dow_sin",
+    "mean_abs_shap_mw": 138.383
+  },
+  {
+    "feature": "radiation_diffuse_wm2",
+    "mean_abs_shap_mw": 136.259
+  },
+  {
+    "feature": "is_weekend",
+    "mean_abs_shap_mw": 133.324
+  },
+  {
+    "feature": "load_rolling_std_24h",
+    "mean_abs_shap_mw": 127.389
+  },
+  {
+    "feature": "load_rolling_max_24h",
+    "mean_abs_shap_mw": 98.702
+  },
+  {
+    "feature": "temp_lag_168h",
+    "mean_abs_shap_mw": 95.165
+  },
+  {
+    "feature": "hour_sin",
+    "mean_abs_shap_mw": 90.13
+  },
+  {
+    "feature": "load_rolling_min_24h",
+    "mean_abs_shap_mw": 74.535
+  },
+  {
+    "feature": "load_rolling_std_168h",
+    "mean_abs_shap_mw": 74.38
+  },
+  {
+    "feature": "load_lag_48h",
+    "mean_abs_shap_mw": 74.186
+  },
+  {
+    "feature": "is_holiday_next_day",
+    "mean_abs_shap_mw": 53.398
+  },
+  {
+    "feature": "temperature_c",
+    "mean_abs_shap_mw": 51.85
+  },
+  {
+    "feature": "dow_cos",
+    "mean_abs_shap_mw": 51.049
+  },
+  {
+    "feature": "load_rolling_mean_24h",
+    "mean_abs_shap_mw": 47.637
+  },
+  {
+    "feature": "temp_diff_24h",
+    "mean_abs_shap_mw": 47.302
+  },
+  {
+    "feature": "heating_degree_hours",
+    "mean_abs_shap_mw": 41.285
+  },
+  {
+    "feature": "is_bridge_day",
+    "mean_abs_shap_mw": 29.732
+  },
+  {
+    "feature": "is_holiday_prev_day",
+    "mean_abs_shap_mw": 20.97
+  },
+  {
+    "feature": "radiation_total_wm2",
+    "mean_abs_shap_mw": 16.198
+  },
+  {
+    "feature": "month",
+    "mean_abs_shap_mw": 15.491
+  },
+  {
+    "feature": "temp_lag_24h",
+    "mean_abs_shap_mw": 12.961
+  },
+  {
+    "feature": "cooling_degree_hours",
+    "mean_abs_shap_mw": 6.335
+  }
+]

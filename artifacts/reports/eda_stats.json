@@ -1,0 +1,42 @@
+{
+  "n_hours": 43824,
+  "start_utc": "2015-01-01 00:00:00+00:00",
+  "end_utc": "2019-12-31 23:00:00+00:00",
+  "load_mw_summary": {
+    "mean": 55859.3,
+    "std": 10005.6,
+    "min": 31307.0,
+    "median": 55467.0,
+    "max": 77549.0
+  },
+  "temperature_c_summary": {
+    "mean": 9.85,
+    "min": -12.69,
+    "max": 35.48
+  },
+  "seasonality": {
+    "weekday_mean_mw": 58951.9,
+    "weekend_mean_mw": 48133.7,
+    "weekend_drop_pct": 18.35,
+    "winter_mean_mw": 58739.4,
+    "summer_mean_mw": 53543.7,
+    "winter_vs_summer_lift_pct": 9.7,
+    "peak_hour_local": 11,
+    "peak_hour_mean_mw": 64392.3,
+    "trough_hour_local": 2,
+    "trough_hour_mean_mw": 43779.2
+  },
+  "stationarity_adf_daily_load": {
+    "adf_statistic": -4.8985,
+    "p_value": 3.5e-05,
+    "critical_5pct": -2.8631,
+    "is_stationary_5pct": true
+  },
+  "stationarity_adf_daily_diff7": {
+    "adf_statistic": -9.6893,
+    "p_value": 0.0,
+    "critical_5pct": -2.8632,
+    "is_stationary_5pct": true
+  },
+  "temp_load_pearson_corr": -0.0272
+}

@@ -1,0 +1,39 @@
+{
+  "requested_start_utc": "2015-01-01T00:00:00Z",
+  "requested_end_utc": "2019-12-31T23:00:00Z",
+  "actual_start_utc": "2015-01-01 00:00:00+00:00",
+  "actual_end_utc": "2019-12-31 23:00:00+00:00",
+  "n_rows": 43824,
+  "trimmed_leading_rows": 0,
+  "trimmed_trailing_rows": 0,
+  "raw_missing_counts": {
+    "load_mw": 0,
+    "tso_forecast_mw": 24,
+    "solar_generation_mw": 103,
+    "wind_generation_mw": 74,
+    "temperature_c": 0,
+    "radiation_direct_wm2": 0,
+    "radiation_diffuse_wm2": 0
+  },
+  "raw_missing_load_timestamps": [],
+  "interpolated_counts": {
+    "load_mw": 0,
+    "tso_forecast_mw": 6,
+    "temperature_c": 0,
+    "radiation_direct_wm2": 0,
+    "radiation_diffuse_wm2": 0,
+    "solar_generation_mw": 24,
+    "wind_generation_mw": 20
+  },
+  "remaining_missing_counts": {
+    "load_mw": 0,
+    "tso_forecast_mw": 18,
+    "solar_generation_mw": 79,
+    "wind_generation_mw": 54,
+    "temperature_c": 0,
+    "radiation_direct_wm2": 0,
+    "radiation_diffuse_wm2": 0
+  },
+  "validation_passed": true,
+  "validation_issues": []
+}

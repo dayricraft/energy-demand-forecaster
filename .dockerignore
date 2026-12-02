@@ -1,0 +1,10 @@
+.venv/
+.git/
+.pytest_cache/
+.ruff_cache/
+mlruns/
+data/raw/
+notebooks/
+tests/
+__pycache__/
+*.pyc

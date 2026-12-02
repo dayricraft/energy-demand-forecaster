@@ -1,0 +1,68 @@
+project:
+  name: energy-demand-forecaster
+  country_code: DE
+  timezone: Europe/Berlin
+  random_seed: 42
+  forecast_horizon_hours: 24
+
+data:
+  opsd_time_series_url: "https://data.open-power-system-data.org/time_series/2020-10-06/time_series_60min_singleindex.csv"
+  opsd_weather_url: "https://data.open-power-system-data.org/weather_data/2020-09-16/weather_data.csv"
+  start_date: "2015-01-01T00:00:00Z"
+  end_date: "2019-12-31T23:00:00Z"
+  raw_dir: "data/raw"
+  processed_path: "data/processed/de_energy_weather_hourly.parquet"
+  target_col: "load_mw"
+  tso_benchmark_col: "tso_forecast_mw"
+
+splits:
+  # Strict chronological splits covering complete annual seasonal cycles
+  train_end: "2017-12-31T23:00:00Z"
+  val_start: "2018-01-01T00:00:00Z"
+  val_end: "2018-12-31T23:00:00Z"
+  test_start: "2019-01-01T00:00:00Z"
+  test_end: "2019-12-31T23:00:00Z"
+  cv_n_splits: 5
+  cv_val_hours: 720  # 30 days per walk-forward fold
+
+features:
+  # All lags >= forecast_horizon_hours (24h) to strictly prevent day-ahead data leakage
+  load_lags: [24, 48, 72, 168, 336]
+  rolling_windows: [24, 168]
+  rolling_shift: 24
+  temperature_lags: [24, 168]
+  heating_base_temp_c: 18.0
+  cooling_base_temp_c: 22.0
+
+models:
+  quantiles: [0.1, 0.5, 0.9]
+  ridge:
+    alpha: 10.0
+  lightgbm:
+    n_estimators: 800
+    learning_rate: 0.03
+    num_leaves: 63
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_samples: 30
+    reg_alpha: 0.5
+    reg_lambda: 1.0
+  xgboost:
+    n_estimators: 800
+    learning_rate: 0.03
+    max_depth: 7
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 20
+    reg_alpha: 0.5
+    reg_lambda: 1.0
+
+mlflow:
+  tracking_uri: "file:./mlruns"
+  experiment_name: "de-energy-demand-forecasting"
+
+artifacts:
+  models_dir: "artifacts/models"
+  figures_dir: "artifacts/figures"
+  reports_dir: "artifacts/reports"
+
