@@ -1,4 +1,4 @@
-"""Dashboard Streamlit interaktif (Bahasa Indonesia) untuk Peramalan Permintaan Listrik Jerman."""
+"""Dashboard Streamlit interaktif (Bahasa Indonesia) untuk Prediksi Permintaan Listrik Jerman."""
 
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ from energy_forecast.models.predict import (
 )
 
 st.set_page_config(
-    page_title="Peramalan Permintaan Listrik Jerman",
-    page_icon="⚡",
+    page_title="Prediksi Permintaan Listrik Jerman",
+    page_icon="",
     layout="wide",
 )
 
@@ -111,9 +111,9 @@ def fetch_live_prediction_cached(horizon_hours: int = 24, backtest_hours: int = 
 
 
 def main() -> None:
-    st.title("⚡ Peramalan Permintaan Listrik Per Jam — Jerman (Live & OPSD)")
+    st.title("Prediksi Permintaan Listrik Per Jam - Jerman (Live & OPSD)")
     st.caption(
-        "Sistem peramalan beban listrik probabilistik 24 jam ke depan dengan inferensi real-time "
+        "Sistem Prediksi beban listrik probabilistik 24 jam ke depan dengan inferensi real-time "
         "(Fraunhofer ISE Energy-Charts + Open-Meteo), interval P10–P90 terkalibrasi (CQR), dan benchmark OPSD 2015–2019."
     )
 
@@ -189,18 +189,18 @@ def main() -> None:
 
     tab_live, tab1, tab2, tab3, tab4 = st.tabs(
         [
-            "🔴 Prediksi Real-Time (Live 24 Jam)",
-            "🧪 Simulasi Uji 2019 & What-If Suhu",
-            "🏆 Perbandingan Model & Trade-Off",
-            "🔍 Analisis Error per Segmen",
-            "🧠 Faktor Penggerak (SHAP)",
+            "Prediksi Real-Time (Live 24 Jam)",
+            "Simulasi Uji 2019 & What-If Suhu",
+            "Perbandingan Model & Trade-Off",
+            "Analisis Error per Segmen",
+            "Faktor Penggerak (SHAP)",
         ]
     )
 
     with tab_live:
         col_head, col_btn = st.columns([4, 1])
         with col_head:
-            st.subheader("Peramalan Real-Time 24 Jam ke Depan & Monitor Akurasi Live 48 Jam")
+            st.subheader("Prediksi Real-Time 24 Jam ke Depan & Monitor Akurasi Live 48 Jam")
             st.write(
                 "Data beban listrik aktual Jerman ditarik langsung dari **Fraunhofer ISE Energy-Charts API** "
                 "dan digabungkan dengan prakiraan cuaca 5 kota utama Jerman dari **Open-Meteo API** (cache otomatis 15 menit)."
@@ -358,7 +358,7 @@ def main() -> None:
             )
 
     with tab1:
-        st.subheader("Simulasi Peramalan 24 Jam & Skenario Perubahan Suhu (Data Uji Offline 2019)")
+        st.subheader("Simulasi Prediksi 24 Jam & Skenario Perubahan Suhu (Data Uji Offline 2019)")
         st.write(
             "Pilih tanggal pada data uji 2019 yang belum pernah dilihat model saat pelatihan, "
             "lalu geser slider suhu untuk melihat respons beban listrik terhadap cuaca ekstrem."
@@ -367,7 +367,7 @@ def main() -> None:
         available_dates = sorted(test_preds.index.normalize().unique())
         default_idx = min(15, len(available_dates) - 1)
         selected_date = col_ctrl1.selectbox(
-            "Pilih Tanggal Target Peramalan (Data Uji 2019)",
+            "Pilih Tanggal Target Prediksi (Data Uji 2019)",
             options=available_dates,
             index=default_idx,
             format_func=_format_tanggal_id,
